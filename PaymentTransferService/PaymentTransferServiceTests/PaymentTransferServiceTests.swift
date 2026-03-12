@@ -8,29 +8,109 @@
 import XCTest
 @testable import PaymentTransferService
 
-final class PaymentTransferServiceTests: XCTestCase {
+actor MockAccountRepository: AccountRepositoryProtocol {
+    private var accounts: [Account]
 
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+    init(accounts: [Account]) {
+        self.accounts = accounts
     }
 
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    func getAccount(id: Int) -> Account? {
+        accounts.first { $0.id == id }
     }
 
-    func testExample() throws {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // Any test you write for XCTest can be annotated as throws and async.
-        // Mark your test throws to produce an unexpected failure when your test encounters an uncaught error.
-        // Mark your test async to allow awaiting for asynchronous code to complete. Check the results with assertions afterwards.
+    func updateBalance(accountId: Int, newBalance: Double) {
+        guard let idx = accounts.firstIndex(where: { $0.id == accountId }) else { return }
+        accounts[idx].balance = newBalance
     }
+    
+    func balance(for id: Int) -> Double? {
+        accounts.first { $0.id == id }?.balance
+    }
+}
 
-    func testPerformanceExample() throws {
-        // This is an example of a performance test case.
-        self.measure {
-            // Put the code you want to measure the time of here.
+
+final class TransferMoneyUseCaseTests: XCTestCase {
+    
+    func testInvalidAmountThrows() async {
+        let repo = await MockAccountRepository(accounts: [
+            Account(id: 1, balance: 100, firstName: "A", lastName: "A"),
+            Account(id: 2, balance: 50, firstName: "B", lastName: "B")
+        ])
+        let useCase = TransferMoneyUseCase(accountRepository: repo)
+        
+        do {
+            try await useCase.execute(sourceId: 1, destinationId: 2, amount: nil)
+            XCTFail("Expected invalidAmount error")
+        } catch let error as TransferError {
+            XCTAssertEqual(error, .invalidAmount)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
         }
     }
-
+    
+    func testNoSourceAccountThrows() async {
+        let repo = MockAccountRepository(accounts: [
+            await Account(id: 2, balance: 50, firstName: "B", lastName: "B")
+        ])
+        let useCase = TransferMoneyUseCase(accountRepository: repo)
+        
+        do {
+            try await useCase.execute(sourceId: 1, destinationId: 2, amount: 10)
+            XCTFail("Expected noSourceAccount error")
+        } catch let error as TransferError {
+            XCTAssertEqual(error, .noSourceAccount)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+    }
+    
+    func testNoDestinationAccountThrows() async {
+        let repo = MockAccountRepository(accounts: [
+            await Account(id: 1, balance: 100, firstName: "A", lastName: "A")
+        ])
+        let useCase = TransferMoneyUseCase(accountRepository: repo)
+        
+        do {
+            try await useCase.execute(sourceId: 1, destinationId: 2, amount: 10)
+            XCTFail("Expected noDestinationAccount error")
+        } catch let error as TransferError {
+            XCTAssertEqual(error, .noDestinationAccount)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+    }
+    
+    func testInsufficientFundsThrows() async {
+        let repo = MockAccountRepository(accounts: [
+            await Account(id: 1, balance: 5, firstName: "A", lastName: "A"),
+            await Account(id: 2, balance: 50, firstName: "B", lastName: "B")
+        ])
+        let useCase = TransferMoneyUseCase(accountRepository: repo)
+        
+        do {
+            try await useCase.execute(sourceId: 1, destinationId: 2, amount: 10)
+            XCTFail("Expected insufficientFunds error")
+        } catch let error as TransferError {
+            XCTAssertEqual(error, .insufficientFunds)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+    }
+    
+    func testSuccessfulTransferUpdatesBalances() async {
+        let repo = MockAccountRepository(accounts: [
+            await Account(id: 1, balance: 100, firstName: "A", lastName: "A"),
+            await Account(id: 2, balance: 50, firstName: "B", lastName: "B")
+        ])
+        let useCase = TransferMoneyUseCase(accountRepository: repo)
+        
+        try? await useCase.execute(sourceId: 1, destinationId: 2, amount: 40)
+        
+        let srcBal = await repo.balance(for: 1) ?? -1
+        let dstBal = await repo.balance(for: 2) ?? -1
+        
+        XCTAssertEqual(srcBal, 60)
+        XCTAssertEqual(dstBal, 90)
+    }
 }

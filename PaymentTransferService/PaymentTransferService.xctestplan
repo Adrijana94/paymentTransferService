@@ -1,0 +1,38 @@
+{
+  "configurations" : [
+    {
+      "id" : "F0716A4A-20E2-4932-A638-9CCAEFB208B0",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:PaymentTransferService.xcodeproj",
+      "identifier" : "984800C92F5F96D800305142",
+      "name" : "PaymentTransferService"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:PaymentTransferService.xcodeproj",
+        "identifier" : "984800D62F5F96DA00305142",
+        "name" : "PaymentTransferServiceTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:PaymentTransferService.xcodeproj",
+        "identifier" : "984800E02F5F96DA00305142",
+        "name" : "PaymentTransferServiceUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

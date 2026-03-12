@@ -28,13 +28,15 @@ struct PaymentTransferServiceApp: App {
                                              lastName: "Djokovic"
             )
             
-            let accountStorage = AccountStorage(accounts: [sourceAccount, destinationAccount])
-            let paymentService = PaymentProcessor(accountStorage: accountStorage)
+            let accountRepo = AccountRepository(accounts: [sourceAccount, destinationAccount])
+            let transferUseCase = TransferMoneyUseCase(accountRepository: accountRepo)
+            let getAccount = GetAccountUseCase(accountRepository: accountRepo)
             let viewModel = TransferViewModel(
-                sourceAccountId: Constants.sourceId,
-                destinationAccountId: Constants.destinationId,
-                accountStorage: accountStorage,
-                paymentProcessor: paymentService)
+                transferMoneyUseCase: transferUseCase,
+                getAccountUseCase: getAccount,
+                sourceId: Constants.sourceId,
+                destId: Constants.destinationId
+            )
             TransferView(
                 viewModel: viewModel,
                 amount: $amountValue

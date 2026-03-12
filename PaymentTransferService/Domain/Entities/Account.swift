@@ -5,7 +5,7 @@
 //  Created by Adrijana Avalic on 9. 3. 2026..
 //
 
-struct Account: Identifiable {
+struct Account: Equatable {
     let id: Int
     var balance: Double
     var firstName: String
