@@ -16,6 +16,10 @@
 		984801042F5F97DB00305142 /* TransferMoneyUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 984801032F5F97DB00305142 /* TransferMoneyUseCase.swift */; };
 		984801062F5F97E500305142 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = 984801052F5F97E500305142 /* Account.swift */; };
 		984801082F5F97ED00305142 /* AccountRepositoryProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 984801072F5F97ED00305142 /* AccountRepositoryProtocol.swift */; };
+		9897E22C2F634E18005282D2 /* TransactionsRepositoryProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9897E22B2F634E17005282D2 /* TransactionsRepositoryProtocol.swift */; };
+		9897E22E2F634E45005282D2 /* PaymentTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9897E22D2F634E43005282D2 /* PaymentTransaction.swift */; };
+		9897E2302F634EFE005282D2 /* TransactionsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9897E22F2F634EFD005282D2 /* TransactionsRepository.swift */; };
+		9897E2342F635587005282D2 /* GetSuccessfulTransactionsUseCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9897E2332F63557A005282D2 /* GetSuccessfulTransactionsUseCase.swift */; };
 		98C21BBE2F60C006009FCC07 /* TransferError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98C21BBD2F60BFFD009FCC07 /* TransferError.swift */; };
 /* End PBXBuildFile section */
 
@@ -50,6 +54,10 @@
 		984801032F5F97DB00305142 /* TransferMoneyUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferMoneyUseCase.swift; sourceTree = "<group>"; };
 		984801052F5F97E500305142 /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
 		984801072F5F97ED00305142 /* AccountRepositoryProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountRepositoryProtocol.swift; sourceTree = "<group>"; };
+		9897E22B2F634E17005282D2 /* TransactionsRepositoryProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsRepositoryProtocol.swift; sourceTree = "<group>"; };
+		9897E22D2F634E43005282D2 /* PaymentTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentTransaction.swift; sourceTree = "<group>"; };
+		9897E22F2F634EFD005282D2 /* TransactionsRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsRepository.swift; sourceTree = "<group>"; };
+		9897E2332F63557A005282D2 /* GetSuccessfulTransactionsUseCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetSuccessfulTransactionsUseCase.swift; sourceTree = "<group>"; };
 		98C21BBD2F60BFFD009FCC07 /* TransferError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferError.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -177,6 +185,7 @@
 		984800F72F5F972400305142 /* Repositories */ = {
 			isa = PBXGroup;
 			children = (
+				9897E22F2F634EFD005282D2 /* TransactionsRepository.swift */,
 				984800F82F5F974900305142 /* AccountRepository.swift */,
 			);
 			path = Repositories;
@@ -185,6 +194,7 @@
 		984800FA2F5F976000305142 /* Repositories */ = {
 			isa = PBXGroup;
 			children = (
+				9897E22B2F634E17005282D2 /* TransactionsRepositoryProtocol.swift */,
 				984801072F5F97ED00305142 /* AccountRepositoryProtocol.swift */,
 			);
 			path = Repositories;
@@ -193,6 +203,7 @@
 		984800FB2F5F976600305142 /* Entities */ = {
 			isa = PBXGroup;
 			children = (
+				9897E22D2F634E43005282D2 /* PaymentTransaction.swift */,
 				984801052F5F97E500305142 /* Account.swift */,
 			);
 			path = Entities;
@@ -201,6 +212,7 @@
 		984800FC2F5F976C00305142 /* UseCases */ = {
 			isa = PBXGroup;
 			children = (
+				9897E2332F63557A005282D2 /* GetSuccessfulTransactionsUseCase.swift */,
 				981597602F6274600046A65B /* GetAccountUseCase.swift */,
 				984801032F5F97DB00305142 /* TransferMoneyUseCase.swift */,
 			);
@@ -369,6 +381,7 @@
 			files = (
 				984800F92F5F974900305142 /* AccountRepository.swift in Sources */,
 				984801042F5F97DB00305142 /* TransferMoneyUseCase.swift in Sources */,
+				9897E22E2F634E45005282D2 /* PaymentTransaction.swift in Sources */,
 				984801082F5F97ED00305142 /* AccountRepositoryProtocol.swift in Sources */,
 				98340DF32F624B57006B8667 /* StyledViewModifier.swift in Sources */,
 				98340DF62F624FD0006B8667 /* ViewExtension.swift in Sources */,
@@ -376,6 +389,9 @@
 				981597612F6274610046A65B /* GetAccountUseCase.swift in Sources */,
 				98C21BBE2F60C006009FCC07 /* TransferError.swift in Sources */,
 				984801022F5F97AE00305142 /* TransferViewModel.swift in Sources */,
+				9897E2342F635587005282D2 /* GetSuccessfulTransactionsUseCase.swift in Sources */,
+				9897E22C2F634E18005282D2 /* TransactionsRepositoryProtocol.swift in Sources */,
+				9897E2302F634EFE005282D2 /* TransactionsRepository.swift in Sources */,
 				984801062F5F97E500305142 /* Account.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -12,10 +12,12 @@ final class TransferViewModel: ObservableObject {
     @Published var errorMessage: String = ""
     @Published var sourceInfo: (firstName: String, lastName: String, balance: Double) = ("", "", 0.0)
     @Published var destinationInfo: (firstName: String, lastName: String, balance: Double) = ("", "", 0.0)
+    @Published var transactions: [PaymentTransaction] = []
     @Published var isLoading = false
 
     private let transferMoneyUseCase: TransferMoneyUseCase
-    private let getAccountUseCase: GetAccountUseCase
+    private let accountUseCase: GetAccountUseCase
+    private let successfulTransactionsUseCase: GetSuccessfulTransactionsUseCase
     private let sourceId: Int
     private let destId: Int
     
@@ -25,17 +27,26 @@ final class TransferViewModel: ObservableObject {
 
     init(
         transferMoneyUseCase: TransferMoneyUseCase,
-        getAccountUseCase: GetAccountUseCase,
+        accountUseCase: GetAccountUseCase,
+        successfulTransactionsUseCase: GetSuccessfulTransactionsUseCase,
         sourceId: Int,
         destId: Int
     ) {
         self.transferMoneyUseCase = transferMoneyUseCase
-        self.getAccountUseCase = getAccountUseCase
+        self.accountUseCase = accountUseCase
+        self.successfulTransactionsUseCase = successfulTransactionsUseCase
         self.sourceId = sourceId
         self.destId = destId
     }
 
-    func transfer() async {
+    func transferAndRefresh() async {
+        await transfer()
+        await sourceInfo()
+        await destinationInfo()
+        await successfulTransactions()
+    }
+    
+    private func transfer() async {
         isLoading = true
         defer { isLoading = false }
 
@@ -45,9 +56,7 @@ final class TransferViewModel: ObservableObject {
                 destinationId: destId,
                 amount: amount
             )
-            await sourceInfo()
-            await destinationInfo()
-            
+            errorMessage = ""
         } catch let error as TransferError {
             errorMessage = mapError(error)
         } catch {
@@ -65,7 +74,7 @@ final class TransferViewModel: ObservableObject {
     }
     
     func sourceInfo() async {
-        guard let source = await getAccountUseCase.execute(id: sourceId) else {
+        guard let source = await accountUseCase.execute(id: sourceId) else {
             errorMessage = mapError(.noSourceAccount)
             return
         }
@@ -73,10 +82,18 @@ final class TransferViewModel: ObservableObject {
     }
     
     func destinationInfo() async {
-        guard let destination = await getAccountUseCase.execute(id: destId) else {
+        guard let destination = await accountUseCase.execute(id: destId) else {
             errorMessage = mapError(.noDestinationAccount)
             return
         }
         destinationInfo = (destination.firstName, destination.lastName, destination.balance)
+    }
+    
+    private func successfulTransactions() async {
+        guard let successfulTransactions = await successfulTransactionsUseCase.execute() else {
+            errorMessage = mapError(.noDestinationAccount)
+            return
+        }
+        transactions = successfulTransactions
     }
 }

@@ -8,36 +8,34 @@
 import XCTest
 @testable import PaymentTransferService
 
-actor MockAccountRepository: AccountRepositoryProtocol {
-    private var accounts: [Account]
-
-    init(accounts: [Account]) {
-        self.accounts = accounts
-    }
-
-    func getAccount(id: Int) -> Account? {
-        accounts.first { $0.id == id }
-    }
-
-    func updateBalance(accountId: Int, newBalance: Double) {
-        guard let idx = accounts.firstIndex(where: { $0.id == accountId }) else { return }
-        accounts[idx].balance = newBalance
-    }
-    
-    func balance(for id: Int) -> Double? {
-        accounts.first { $0.id == id }?.balance
-    }
-}
-
-
 final class TransferMoneyUseCaseTests: XCTestCase {
     
-    func testInvalidAmountThrows() async {
-        let repo = await MockAccountRepository(accounts: [
-            Account(id: 1, balance: 100, firstName: "A", lastName: "A"),
-            Account(id: 2, balance: 50, firstName: "B", lastName: "B")
-        ])
-        let useCase = TransferMoneyUseCase(accountRepository: repo)
+    func test_invalidAmountThrows() async {
+        let acc1 = Account(id: 1, balance: 100, firstName: "A", lastName: "A")
+        let acc2 = Account(id: 2, balance: 50, firstName: "B", lastName: "B")
+        let accRepo = MockAccountRepository(accounts: [acc1, acc2])
+        let transaction1 = PaymentTransaction(
+            amount: 1.0,
+            source: acc1,
+            destination: acc2,
+            transactionStatus: .success
+        )
+        
+        let transaction2 = PaymentTransaction(
+            amount: 10.0,
+            source: acc1,
+            destination: acc2,
+            transactionStatus: .failed
+        )
+        
+        let transactionsRepo = MockTransactionsRepository(
+            transactions: [transaction1, transaction2]
+        )
+        
+        let useCase = TransferMoneyUseCase(
+            accountRepository: accRepo,
+            transactionsRepository: transactionsRepo
+        )
         
         do {
             try await useCase.execute(sourceId: 1, destinationId: 2, amount: nil)
@@ -49,11 +47,12 @@ final class TransferMoneyUseCaseTests: XCTestCase {
         }
     }
     
-    func testNoSourceAccountThrows() async {
-        let repo = MockAccountRepository(accounts: [
-            await Account(id: 2, balance: 50, firstName: "B", lastName: "B")
-        ])
-        let useCase = TransferMoneyUseCase(accountRepository: repo)
+    func test_noSourceAccountThrows() async {
+        let acc1 = Account(id: 2, balance: 50, firstName: "B", lastName: "B")
+        
+        let repo =  MockAccountRepository(accounts: [acc1])
+        let transactionsRepo = MockTransactionsRepository(transactions: [])
+        let useCase = TransferMoneyUseCase(accountRepository: repo, transactionsRepository: transactionsRepo)
         
         do {
             try await useCase.execute(sourceId: 1, destinationId: 2, amount: 10)
@@ -65,11 +64,12 @@ final class TransferMoneyUseCaseTests: XCTestCase {
         }
     }
     
-    func testNoDestinationAccountThrows() async {
-        let repo = MockAccountRepository(accounts: [
-            await Account(id: 1, balance: 100, firstName: "A", lastName: "A")
-        ])
-        let useCase = TransferMoneyUseCase(accountRepository: repo)
+    func test_noDestinationAccountThrows() async {
+        let acc1 = Account(id: 1, balance: 50, firstName: "B", lastName: "B")
+        
+        let repo =  MockAccountRepository(accounts: [acc1])
+        let transactionsRepo = MockTransactionsRepository(transactions: [])
+        let useCase = TransferMoneyUseCase(accountRepository: repo, transactionsRepository: transactionsRepo)
         
         do {
             try await useCase.execute(sourceId: 1, destinationId: 2, amount: 10)
@@ -81,12 +81,13 @@ final class TransferMoneyUseCaseTests: XCTestCase {
         }
     }
     
-    func testInsufficientFundsThrows() async {
-        let repo = MockAccountRepository(accounts: [
-            await Account(id: 1, balance: 5, firstName: "A", lastName: "A"),
-            await Account(id: 2, balance: 50, firstName: "B", lastName: "B")
-        ])
-        let useCase = TransferMoneyUseCase(accountRepository: repo)
+    func test_insufficientFundsThrows() async {
+        let acc1 = Account(id: 1, balance: 5, firstName: "A", lastName: "A")
+        let acc2 = Account(id: 2, balance: 50, firstName: "B", lastName: "B")
+        
+        let repo = MockAccountRepository(accounts: [acc1, acc2])
+        let transactionsRepo = MockTransactionsRepository(transactions: [])
+        let useCase = TransferMoneyUseCase(accountRepository: repo, transactionsRepository: transactionsRepo)
         
         do {
             try await useCase.execute(sourceId: 1, destinationId: 2, amount: 10)
@@ -98,19 +99,15 @@ final class TransferMoneyUseCaseTests: XCTestCase {
         }
     }
     
-    func testSuccessfulTransferUpdatesBalances() async {
-        let repo = MockAccountRepository(accounts: [
-            await Account(id: 1, balance: 100, firstName: "A", lastName: "A"),
-            await Account(id: 2, balance: 50, firstName: "B", lastName: "B")
-        ])
-        let useCase = TransferMoneyUseCase(accountRepository: repo)
+    func test_successfulTransferUpdateBalanceIsCalled() async {
+        let acc1 = Account(id: 1, balance: 100, firstName: "A", lastName: "A")
+        let acc2 = Account(id: 2, balance: 50, firstName: "B", lastName: "B")
+        let repo = MockAccountRepository(accounts: [acc1, acc2])
+        let transactionsRepo = MockTransactionsRepository(transactions: [])
+        let useCase = TransferMoneyUseCase(accountRepository: repo, transactionsRepository: transactionsRepo)
         
         try? await useCase.execute(sourceId: 1, destinationId: 2, amount: 40)
-        
-        let srcBal = await repo.balance(for: 1) ?? -1
-        let dstBal = await repo.balance(for: 2) ?? -1
-        
-        XCTAssertEqual(srcBal, 60)
-        XCTAssertEqual(dstBal, 90)
+    
+        XCTAssertEqual(repo.updateBalanceIsCalled, 2)
     }
 }

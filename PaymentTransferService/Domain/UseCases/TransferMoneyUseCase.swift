@@ -8,10 +8,14 @@ import Foundation
 
 actor TransferMoneyUseCase {
 
-    private let accountRepository: AccountRepositoryProtocol
+    private var accountRepository: AccountRepositoryProtocol
+    private var transactionsRepository: TransactionsRepositoryProtocol
 
-    init(accountRepository: AccountRepositoryProtocol) {
+    init(accountRepository: AccountRepositoryProtocol,
+         transactionsRepository: TransactionsRepositoryProtocol
+    ) {
         self.accountRepository = accountRepository
+        self.transactionsRepository = transactionsRepository
     }
 
     func execute(
@@ -40,5 +44,13 @@ actor TransferMoneyUseCase {
 
         await accountRepository.updateBalance(accountId: sourceId, newBalance: newSourceBalance)
         await accountRepository.updateBalance(accountId: destinationId, newBalance: newDestBalance)
+        
+        let transaction = PaymentTransaction(
+            amount: transferAmount,
+            source: sourceAccount,
+            destination: destinationAccount,
+            transactionStatus: .success
+        )
+        await transactionsRepository.addTransaction(transaction: transaction)
     }
 }

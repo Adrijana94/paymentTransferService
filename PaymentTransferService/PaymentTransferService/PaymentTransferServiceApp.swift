@@ -29,11 +29,17 @@ struct PaymentTransferServiceApp: App {
             )
             
             let accountRepo = AccountRepository(accounts: [sourceAccount, destinationAccount])
-            let transferUseCase = TransferMoneyUseCase(accountRepository: accountRepo)
+            let transactionsRepo = TransactionsRepository()
+            let transferUseCase = TransferMoneyUseCase(
+                accountRepository: accountRepo,
+                transactionsRepository: transactionsRepo
+            )
             let getAccount = GetAccountUseCase(accountRepository: accountRepo)
+            let successfulTransactionsUseCase = GetSuccessfulTransactionsUseCase(transactionsRepository: transactionsRepo)
             let viewModel = TransferViewModel(
                 transferMoneyUseCase: transferUseCase,
-                getAccountUseCase: getAccount,
+                accountUseCase: getAccount,
+                successfulTransactionsUseCase: successfulTransactionsUseCase,
                 sourceId: Constants.sourceId,
                 destId: Constants.destinationId
             )

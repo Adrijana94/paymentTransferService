@@ -16,6 +16,7 @@ struct TransferView: View {
             Color.gray
             VStack(spacing: 0) {
                 accountView(
+                    accType: "Source",
                     firstName: "\(viewModel.sourceInfo.firstName)",
                     lastName: "\(viewModel.sourceInfo.lastName)",
                     balance: "\(viewModel.sourceInfo.balance)"
@@ -31,7 +32,7 @@ struct TransferView: View {
                 
                 Button("TRANSFER") {
                     Task {
-                        await viewModel.transfer()
+                        await viewModel.transferAndRefresh()
                     }
                 }
                 .foregroundStyle(.white)
@@ -41,6 +42,7 @@ struct TransferView: View {
                 .cornerRadius(8)
                 
                 accountView(
+                    accType: "Destination",
                     firstName: "\(viewModel.destinationInfo.firstName)",
                     lastName: "\(viewModel.destinationInfo.lastName)",
                     balance: "\(viewModel.destinationInfo.balance)"
@@ -56,6 +58,14 @@ struct TransferView: View {
                         .cornerRadius(8)
                         .padding(.top, 50)
                 }
+                
+                LazyVStack(spacing: 5) {
+                    ForEach(viewModel.transactions) { paymentTransaction in
+                        transactionView(transaction: paymentTransaction)
+                    }
+                }
+                .padding(.top, 40)
+                
                 Spacer()
             }
             .padding(.top, 100)
@@ -68,11 +78,21 @@ struct TransferView: View {
         }
     }
     
-    func accountView(firstName: String, lastName: String, balance: String) -> some View {
+    func accountView(accType: String, firstName: String, lastName: String, balance: String) -> some View {
         VStack {
+            Text(accType)
             Text("Name: \(firstName) \(lastName)")
             Text("Balance: \(balance)")
         }
         .accountViewStyle()
+    }
+    
+    func transactionView(transaction: PaymentTransaction) -> some View {
+        VStack(alignment: .leading,) {
+            Text("Destination: \(transaction.destination.firstName) \(transaction.destination.lastName)")
+            Text("Amount: \(transaction.amount, specifier: "%.1f")")
+        }
+        .padding()
+        .background(.yellow)
     }
 }
